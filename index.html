@@ -1582,13 +1582,35 @@
     <div class="modal-overlay" id="examAdminModal" style="z-index:7000;">
       <div class="result-card" style="max-width:850px;width:96%;max-height:92vh;overflow:auto;text-align:right;">
         <h2 class="result-title">⚙️ إدارة الطلاب ومصفوفة الأسئلة</h2>
-        <p style="font-size:13px;color:#64748b;line-height:1.8">الصق بيانات الطلاب (الاسم ثم Tab ثم البريد، كل طالب في سطر). والصق مصفوفة الأسئلة بصيغة JSON كما في المثال. بعد التعديل نزّل نسخة HTML جديدة وشارك النسخة الناتجة مع الطلاب.</p>
+        <p style="font-size:13px;color:#64748b;line-height:1.8">أولاً: الصق اسم كل طالب في سطر والبريد في السطر الذي يليه، ثم اضغط «حفظ الطلاب». ثانياً: الصق مصفوفة أسئلة الصف الأول الثانوي، ثم نزّل نسخة الاختبار. أعددت لك أدناه المصفوفة الحالية الموروثة من اختبار ثاني ثانوي لتنسخها وترسلها لي كنموذج.</p>
         <label style="display:block;font-weight:800;margin:12px 0 5px">اسم الصف / الشعبة</label>
         <input id="adminClassName" class="gate-input" value="أول ثانوي" placeholder="مثال: أول ثانوي / ثاني" style="width:100%">
-        <label style="display:block;font-weight:800;margin:12px 0 5px">قائمة الطلاب (الاسم والبريد في عمودين)</label>
-        <textarea id="adminStudentsText" rows="8" class="gate-input" style="width:100%;direction:rtl;font-family:inherit" placeholder="الصق هنا أسماء طلاب أول ثانوي وبريد كل طالب في العمود المقابل من Excel"></textarea>
-        <label style="display:block;font-weight:800;margin:12px 0 5px">مصفوفة الأسئلة (JSON)</label>
-        <textarea id="adminQuestionsText" rows="12" class="gate-input" style="width:100%;direction:ltr;text-align:left;font-family:monospace;font-size:12px" placeholder='[{"t":"اختر الإجابة الصحيحة","q":"نص السؤال؟","ans":"الإجابة الصحيحة","opts":["الإجابة الصحيحة","خيار 2","خيار 3","خيار 4"]},{"t":"صح وخطأ","q":"عبارة السؤال.","ans":"صح","opts":["صح","خطأ"]}]'></textarea>
+        <label style="display:block;font-weight:800;margin:12px 0 5px">1) الطلاب — الاسم في سطر والبريد في السطر التالي</label>
+        <textarea id="adminStudentsText" rows="7" class="gate-input" style="width:100%;direction:rtl;font-family:inherit;white-space:pre-wrap" placeholder="اسم الطالب الأول&#10;student1@rb.moe.gov.sa&#10;اسم الطالب الثاني&#10;student2@rb.moe.gov.sa"></textarea>
+        <div class="modal-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:7px">
+          <button type="button" class="btn btn-submit" onclick="saveAdminStudents()">حفظ الطلاب</button>
+        </div>
+        <label style="display:block;font-weight:800;margin:16px 0 5px">2) مصفوفة أسئلة الصف الأول الثانوي (JSON)</label>
+        <textarea id="adminQuestionsText" rows="10" class="gate-input" style="width:100%;direction:ltr;text-align:left;font-family:monospace;font-size:12px" placeholder='الصق هنا مصفوفة الأسئلة الجديدة التي أعدّها لك'></textarea>
+        <div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0;background:#f8fafc">
+          <div style="font-weight:900;margin-bottom:8px">📚 حفظ وإدارة المصفوفات السابقة</div>
+          <label for="adminMatrixName" style="display:block;font-weight:800;margin:6px 0 5px">اسم المصفوفة</label>
+          <input id="adminMatrixName" class="gate-input" style="width:100%" placeholder="مثال: أول ثانوي - الوحدة النحوية والإملائية">
+          <label for="savedMatricesSelect" style="display:block;font-weight:800;margin:10px 0 5px">المصفوفات المحفوظة</label>
+          <select id="savedMatricesSelect" class="gate-input" style="width:100%"><option value="">— اختر مصفوفة سابقة —</option></select>
+          <div class="modal-actions" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">
+            <button type="button" class="btn btn-submit" onclick="saveNewQuestionMatrix()">حفظ كمصفوفة جديدة</button>
+            <button type="button" class="btn btn-print" onclick="loadSelectedQuestionMatrix()">تحميل للتعديل</button>
+            <button type="button" class="btn btn-submit" onclick="updateSelectedQuestionMatrix()">حفظ التعديل</button>
+            <button type="button" class="btn btn-print" style="background:#fee2e2;color:#991b1b;border-color:#fecaca" onclick="deleteSelectedQuestionMatrix()">حذف المصفوفة</button>
+          </div>
+          <div style="font-size:11px;color:#64748b;line-height:1.7;margin-top:7px">يمكنك حفظ عدة مصفوفات بأسماء مختلفة، ثم الرجوع إليها وتحميل أي مصفوفة وتعديلها أو حذفها. الحفظ يكون على هذا الجهاز والمتصفح.</div>
+        </div>
+        <label style="display:block;font-weight:800;margin:16px 0 5px">مصفوفة احتياطية من اختبار ثاني ثانوي — انسخها وأرسلها لي</label>
+        <textarea id="adminBackupQuestionsText" rows="8" readonly class="gate-input" style="width:100%;direction:ltr;text-align:left;font-family:monospace;font-size:11px;background:#f8fafc"></textarea>
+        <div class="modal-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:7px">
+          <button type="button" class="btn btn-print" onclick="copySecondSecondaryMatrix()">نسخ مصفوفة ثاني ثانوي الاحتياطية</button>
+        </div>
         <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;font-size:12px;line-height:1.8;margin:10px 0">
           <b>تنسيق المصفوفة:</b> نوع السؤال يكون «اختر الإجابة الصحيحة» أو «صح وخطأ». سؤال الاختيار يحتاج 4 خيارات بالضبط، وتكون الإجابة الصحيحة مطابقة لأحد الخيارات. أدخل 15 سؤال اختيار و10 صح/خطأ لتوافق تصميم الاختبار الحالي.
         </div>
@@ -2833,21 +2855,148 @@
         function openExamAdminPanel() {
             const classField = document.getElementById("adminClassName");
             if (classField) classField.value = "أول ثانوي";
+            const studentsBox = document.getElementById("adminStudentsText");
+            if (studentsBox) {
+                const savedDraft = localStorage.getItem("first_secondary_admin_students_draft");
+                if (savedDraft) {
+                    try { studentsBox.value = JSON.parse(savedDraft).map(st => st.name + "\n" + st.id).join("\n"); } catch (e) {}
+                }
+                if (!studentsBox.value.trim()) {
+                    studentsBox.value = "نايف خالد المطوع\ns99299500@rb.moe.gov.sa\nوليد بن بندر بن عبدالعزيز العقيلي\ns4555336@rb.moe.gov.sa";
+                }
+            }
+            const backupBox = document.getElementById("adminBackupQuestionsText");
+            if (backupBox && !backupBox.value.trim()) backupBox.value = JSON.stringify(rawQuizDataModelB, null, 2);
+            refreshSavedQuestionMatrices();
             document.getElementById("examAdminModal").classList.add("open");
         }
         function closeExamAdminPanel() { document.getElementById("examAdminModal").classList.remove("open"); }
+
+        function parseAdminStudents() {
+            const className = document.getElementById("adminClassName").value.trim();
+            if (!className) throw new Error("اكتب اسم الصف والشعبة أولاً.");
+            const raw = document.getElementById("adminStudentsText").value.trim();
+            const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+            if (!lines.length || lines.length % 2 !== 0) throw new Error("الصق لكل طالب سطر الاسم ثم سطر البريد الإلكتروني الذي يليه.");
+            const students = [];
+            for (let i = 0; i < lines.length; i += 2) {
+                const name = lines[i];
+                const email = lines[i + 1];
+                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("البريد بعد اسم الطالب «" + name + "» غير صحيح. تأكد أن السطر التالي للاسم هو البريد.");
+                students.push({ name, id: email.toLowerCase(), classSection: className });
+            }
+            return students;
+        }
+        function saveAdminStudents() {
+            const status = document.getElementById("adminStatus");
+            try {
+                const students = parseAdminStudents();
+                localStorage.setItem("first_secondary_admin_students_draft", JSON.stringify(students));
+                status.style.color = "#15803d";
+                status.textContent = "✅ تم حفظ " + students.length + " طالب/طلاب في هذه الجلسة. أكمل بلصق مصفوفة الأسئلة ثم نزّل النسخة النهائية.";
+            } catch (e) {
+                status.style.color = "#b91c1c"; status.textContent = "⚠️ " + e.message;
+            }
+        }
+        const SAVED_MATRICES_KEY = "first_secondary_saved_question_matrices_v1";
+        function getSavedQuestionMatrices() {
+            try {
+                const data = JSON.parse(localStorage.getItem(SAVED_MATRICES_KEY) || "[]");
+                return Array.isArray(data) ? data : [];
+            } catch (e) { return []; }
+        }
+        function refreshSavedQuestionMatrices(selectedId = "") {
+            const select = document.getElementById("savedMatricesSelect");
+            if (!select) return;
+            const items = getSavedQuestionMatrices();
+            select.innerHTML = '<option value="">— اختر مصفوفة سابقة —</option>';
+            items.forEach(item => {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = item.name + " — " + new Date(item.updatedAt || item.createdAt || Date.now()).toLocaleDateString("ar-SA");
+                select.appendChild(option);
+            });
+            if (selectedId) select.value = selectedId;
+        }
+        function validateQuestionMatrixText() {
+            const text = document.getElementById("adminQuestionsText").value.trim();
+            if (!text) throw new Error("الصق مصفوفة الأسئلة أولاً.");
+            const matrix = JSON.parse(text);
+            if (!Array.isArray(matrix) || !matrix.length) throw new Error("المصفوفة يجب أن تكون قائمة JSON غير فارغة.");
+            return matrix;
+        }
+        function saveNewQuestionMatrix() {
+            const status = document.getElementById("adminStatus");
+            try {
+                const name = document.getElementById("adminMatrixName").value.trim();
+                if (!name) throw new Error("اكتب اسماً للمصفوفة قبل الحفظ.");
+                const matrix = validateQuestionMatrixText();
+                const items = getSavedQuestionMatrices();
+                const id = "matrix_" + Date.now() + "_" + Math.random().toString(36).slice(2,8);
+                items.push({ id, name, data: matrix, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+                localStorage.setItem(SAVED_MATRICES_KEY, JSON.stringify(items));
+                refreshSavedQuestionMatrices(id);
+                status.style.color = "#15803d"; status.textContent = "✅ تم حفظ المصفوفة «" + name + "» ضمن المصفوفات السابقة.";
+            } catch (e) { status.style.color = "#b91c1c"; status.textContent = "⚠️ " + e.message; }
+        }
+        function loadSelectedQuestionMatrix() {
+            const id = document.getElementById("savedMatricesSelect").value;
+            const item = getSavedQuestionMatrices().find(x => x.id === id);
+            const status = document.getElementById("adminStatus");
+            if (!item) { status.style.color = "#b91c1c"; status.textContent = "اختر مصفوفة من القائمة أولاً."; return; }
+            document.getElementById("adminMatrixName").value = item.name;
+            document.getElementById("adminQuestionsText").value = JSON.stringify(item.data, null, 2);
+            status.style.color = "#15803d"; status.textContent = "تم تحميل المصفوفة. عدّل النص ثم اضغط «حفظ التعديل».";
+        }
+        function updateSelectedQuestionMatrix() {
+            const id = document.getElementById("savedMatricesSelect").value;
+            const status = document.getElementById("adminStatus");
+            try {
+                if (!id) throw new Error("اختر المصفوفة التي تريد تعديلها من القائمة.");
+                const name = document.getElementById("adminMatrixName").value.trim();
+                if (!name) throw new Error("اكتب اسم المصفوفة.");
+                const matrix = validateQuestionMatrixText();
+                const items = getSavedQuestionMatrices();
+                const index = items.findIndex(x => x.id === id);
+                if (index < 0) throw new Error("المصفوفة المحددة غير موجودة.");
+                items[index] = { ...items[index], name, data: matrix, updatedAt: new Date().toISOString() };
+                localStorage.setItem(SAVED_MATRICES_KEY, JSON.stringify(items));
+                refreshSavedQuestionMatrices(id);
+                status.style.color = "#15803d"; status.textContent = "✅ تم حفظ التعديلات على المصفوفة «" + name + "».";
+            } catch (e) { status.style.color = "#b91c1c"; status.textContent = "⚠️ " + e.message; }
+        }
+        function deleteSelectedQuestionMatrix() {
+            const id = document.getElementById("savedMatricesSelect").value;
+            const status = document.getElementById("adminStatus");
+            if (!id) { status.style.color = "#b91c1c"; status.textContent = "اختر المصفوفة التي تريد حذفها أولاً."; return; }
+            const items = getSavedQuestionMatrices();
+            const item = items.find(x => x.id === id);
+            if (!item || !confirm("هل تريد حذف المصفوفة «" + item.name + "» نهائياً من قائمة المحفوظات على هذا الجهاز؟")) return;
+            localStorage.setItem(SAVED_MATRICES_KEY, JSON.stringify(items.filter(x => x.id !== id)));
+            document.getElementById("adminMatrixName").value = "";
+            refreshSavedQuestionMatrices();
+            status.style.color = "#15803d"; status.textContent = "تم حذف المصفوفة المحددة.";
+        }
+
+        function copySecondSecondaryMatrix() {
+            const box = document.getElementById("adminBackupQuestionsText");
+            const value = box.value || JSON.stringify(rawQuizDataModelB, null, 2);
+            box.value = value;
+            box.focus(); box.select();
+            try {
+                document.execCommand("copy");
+                document.getElementById("adminStatus").style.color = "#15803d";
+                document.getElementById("adminStatus").textContent = "تم نسخ المصفوفة الاحتياطية. أرسل محتواها في المحادثة لأبني لك مصفوفة أول ثانوي على نفس النمط.";
+            } catch (e) {
+                document.getElementById("adminStatus").textContent = "حدد النص وانسخه يدوياً.";
+            }
+        }
 
         function downloadConfiguredExam() {
             const status = document.getElementById("adminStatus");
             try {
                 const className = document.getElementById("adminClassName").value.trim();
-                if (!className) throw new Error("اكتب اسم الصف والشعبة أولاً.");
-                const studentLines = document.getElementById("adminStudentsText").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-                const students = studentLines.map((line, i) => {
-                    const cols = line.split(/\t|\s*[,،;]\s*/).map(x => x.trim()).filter(Boolean);
-                    if (cols.length < 2 || !cols[1].includes("@")) throw new Error("بيانات الطالب في السطر " + (i+1) + " غير صحيحة. استخدم عمود الاسم ثم عمود البريد مفصولين بعلامة Tab.");
-                    return { name: cols[0], id: cols[1].toLowerCase(), classSection: className };
-                });
+                const students = parseAdminStudents();
                 if (!students.length) throw new Error("أضف طالباً واحداً على الأقل.");
                 const questions = JSON.parse(document.getElementById("adminQuestionsText").value);
                 if (!Array.isArray(questions)) throw new Error("مصفوفة الأسئلة يجب أن تكون قائمة JSON.");
