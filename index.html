@@ -1604,12 +1604,7 @@
             <button type="button" class="btn btn-submit" onclick="updateSelectedQuestionMatrix()">حفظ التعديل</button>
             <button type="button" class="btn btn-print" style="background:#fee2e2;color:#991b1b;border-color:#fecaca" onclick="deleteSelectedQuestionMatrix()">حذف المصفوفة</button>
           </div>
-          <div class="modal-actions" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">
-            <button type="button" class="btn btn-submit" onclick="createSavedMatrixShareLink()">🔗 إنشاء ونسخ رابط مشاركة المصفوفة</button>
-          </div>
-          <label for="savedMatrixShareUrl" style="display:block;font-weight:800;margin:10px 0 5px">رابط مشاركة النموذج للطلاب</label>
-          <input id="savedMatrixShareUrl" class="gate-input" style="width:100%;direction:ltr;text-align:left;font-size:12px" readonly placeholder="اختر مصفوفة ثم اضغط إنشاء رابط المشاركة">
-          <div style="font-size:11px;color:#64748b;line-height:1.7;margin-top:7px">الرابط يتضمن أسئلة هذه المصفوفة، ويمكن للطلاب فتحه من أجهزتهم. بعد تحديث ملف الموقع على GitHub Pages استخدم الرابط الناتج وشاركه مع الطلاب.</div>
+          <div style="font-size:11px;color:#64748b;line-height:1.7;margin-top:7px">يمكنك حفظ عدة مصفوفات بأسماء مختلفة، ثم الرجوع إليها وتحميل أي مصفوفة وتعديلها أو حذفها. الحفظ يكون على هذا الجهاز والمتصفح.</div>
         </div>
         <label style="display:block;font-weight:800;margin:16px 0 5px">مصفوفة احتياطية من اختبار ثاني ثانوي — انسخها وأرسلها لي</label>
         <textarea id="adminBackupQuestionsText" rows="8" readonly class="gate-input" style="width:100%;direction:ltr;text-align:left;font-family:monospace;font-size:11px;background:#f8fafc"></textarea>
@@ -1849,7 +1844,7 @@
         });
 
         /* ================= بنك أسئلة نموذج (ب) - الوحدتان الأولى والثانية فقط (25 فقرة) ================= */
-        let rawQuizDataModelB = [
+        const rawQuizDataModelB = [
             {
                         "t": "اختر الإجابة الصحيحة",
                         "q": "في جملة «يا محمدُ، أقبلْ»، ما نوع المنادى؟",
@@ -2106,25 +2101,6 @@
                         ]
             }
 ];
-
-
-        // عند فتح رابط مشاركة، تُحمّل مصفوفة الأسئلة المضمّنة في الرابط بدلاً من المصفوفة الافتراضية.
-        const sharedMatrixPayload = new URLSearchParams(window.location.search).get("matrix");
-        const sharedMatrixName = new URLSearchParams(window.location.search).get("matrixName") || "نموذج الاختبار";
-        if (sharedMatrixPayload) {
-            try {
-                const decoded = decodeURIComponent(escape(atob(sharedMatrixPayload.replace(/-/g, "+").replace(/_/g, "/"))));
-                const sharedQuestions = JSON.parse(decoded);
-                if (Array.isArray(sharedQuestions) && sharedQuestions.length) rawQuizDataModelB = sharedQuestions;
-                document.addEventListener("DOMContentLoaded", () => {
-                    const gateTitle = document.querySelector("#studentAccessGate .result-title");
-                    if (gateTitle) gateTitle.textContent = "بوابة دخول الاختبار — " + sharedMatrixName;
-                    document.title = sharedMatrixName + " - اختبار الكفايات اللغوية";
-                });
-            } catch (e) {
-                console.warn("تعذر تحميل مصفوفة المشاركة من الرابط:", e);
-            }
-        }
 
         function buildBalancedQuestions(data) {
             const rawMcq = data.filter(item => item.t === "اختر الإجابة الصحيحة");
@@ -2960,8 +2936,7 @@
                 items.push({ id, name, data: matrix, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
                 localStorage.setItem(SAVED_MATRICES_KEY, JSON.stringify(items));
                 refreshSavedQuestionMatrices(id);
-                const shareBox = document.getElementById("savedMatrixShareUrl"); if (shareBox) shareBox.value = "";
-                status.style.color = "#15803d"; status.textContent = "✅ تم حفظ المصفوفة «" + name + "». اضغط «إنشاء ونسخ رابط مشاركة المصفوفة» لتوليد رابط للطلاب.";
+                status.style.color = "#15803d"; status.textContent = "✅ تم حفظ المصفوفة «" + name + "» ضمن المصفوفات السابقة.";
             } catch (e) { status.style.color = "#b91c1c"; status.textContent = "⚠️ " + e.message; }
         }
         function loadSelectedQuestionMatrix() {
@@ -2987,8 +2962,7 @@
                 items[index] = { ...items[index], name, data: matrix, updatedAt: new Date().toISOString() };
                 localStorage.setItem(SAVED_MATRICES_KEY, JSON.stringify(items));
                 refreshSavedQuestionMatrices(id);
-                const shareBox = document.getElementById("savedMatrixShareUrl"); if (shareBox) shareBox.value = "";
-                status.style.color = "#15803d"; status.textContent = "✅ تم حفظ التعديلات على المصفوفة «" + name + "». أنشئ رابط مشاركة جديداً ليحمل التعديلات.";
+                status.style.color = "#15803d"; status.textContent = "✅ تم حفظ التعديلات على المصفوفة «" + name + "».";
             } catch (e) { status.style.color = "#b91c1c"; status.textContent = "⚠️ " + e.message; }
         }
         function deleteSelectedQuestionMatrix() {
@@ -3002,56 +2976,6 @@
             document.getElementById("adminMatrixName").value = "";
             refreshSavedQuestionMatrices();
             status.style.color = "#15803d"; status.textContent = "تم حذف المصفوفة المحددة.";
-        }
-
-
-        function createSavedMatrixShareLink() {
-            const status = document.getElementById("adminStatus");
-            try {
-                const selectedId = document.getElementById("savedMatricesSelect").value;
-                const selected = getSavedQuestionMatrices().find(item => item.id === selectedId);
-                let name, matrix;
-                if (selected) {
-                    name = selected.name;
-                    matrix = selected.data;
-                } else {
-                    name = document.getElementById("adminMatrixName").value.trim();
-                    matrix = validateQuestionMatrixText();
-                    if (!name) throw new Error("اكتب اسم المصفوفة أو اختر مصفوفة محفوظة أولاً.");
-                }
-                const json = JSON.stringify(matrix);
-                const encoded = btoa(unescape(encodeURIComponent(json)))
-                    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-                const base = new URL(window.location.href);
-                base.search = "";
-                base.hash = "";
-                base.searchParams.set("matrix", encoded);
-                base.searchParams.set("matrixName", name);
-                const link = base.toString();
-                const box = document.getElementById("savedMatrixShareUrl");
-                box.value = link;
-                box.focus(); box.select();
-                const copyFallback = () => {
-                    try { document.execCommand("copy"); } catch (e) {}
-                };
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(link).then(() => {
-                        status.style.color = "#15803d";
-                        status.textContent = "✅ تم إنشاء رابط «" + name + "» ونسخه. أرسله للطلاب بعد رفع النسخة المعدلة إلى GitHub Pages.";
-                    }).catch(() => {
-                        copyFallback();
-                        status.style.color = "#15803d";
-                        status.textContent = "تم إنشاء الرابط. إذا لم يُنسخ تلقائياً فحدده من مربع الرابط وانسخه.";
-                    });
-                } else {
-                    copyFallback();
-                    status.style.color = "#15803d";
-                    status.textContent = "تم إنشاء الرابط. إذا لم يُنسخ تلقائياً فحدده من مربع الرابط وانسخه.";
-                }
-            } catch (e) {
-                status.style.color = "#b91c1c";
-                status.textContent = "⚠️ " + e.message;
-            }
         }
 
         function copySecondSecondaryMatrix() {
